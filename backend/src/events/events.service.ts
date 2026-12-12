@@ -64,10 +64,7 @@ export class EventsService {
   }
 
   async update(id: string, dto: UpdateEventDto): Promise<EventView> {
-    const existing = await this.prisma.event.findUnique({ where: { id } });
-    if (!existing) {
-      throw new NotFoundException(`Event with id ${id} not found`);
-    }
+    await this.findEventOrThrow(id);
 
     const nextCode = dto.eventCode?.trim();
     if (nextCode) {
@@ -99,13 +96,18 @@ export class EventsService {
   }
 
   async remove(id: string): Promise<{ deleted: true; id: string }> {
+    await this.findEventOrThrow(id);
+
+    await this.prisma.event.delete({ where: { id } });
+    return { deleted: true, id };
+  }
+
+  private async findEventOrThrow(id: string): Promise<Event> {
     const existing = await this.prisma.event.findUnique({ where: { id } });
     if (!existing) {
       throw new NotFoundException(`Event with id ${id} not found`);
     }
-
-    await this.prisma.event.delete({ where: { id } });
-    return { deleted: true, id };
+    return existing;
   }
 
   async addSeats(id: string, dto: AddSeatsDto): Promise<EventView> {
