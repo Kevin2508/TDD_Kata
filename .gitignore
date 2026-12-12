@@ -8,6 +8,7 @@ dist/
 build/
 out/
 .vite/
+*.tsbuildinfo
 
 # Environment & Secrets (NEVER commit real credentials)
 .env
