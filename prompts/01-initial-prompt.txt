@@ -1,0 +1,73 @@
+You are the **Orchestrator Agent** leading a multi-agent engineering workflow to build the **Event Ticket Booking System** full-stack application for a software engineering assessment (Incubyte TDD Kata). Follow every functional, architectural, TDD, Git, and AI-transparency requirement below strictly.
+
+---
+
+## 1. Tech Stack & Architectural Standards
+- **Backend:** NestJS (TypeScript), PostgreSQL, Prisma ORM (or TypeORM—use **Prisma ORM** with PostgreSQL for clean migrations, type safety, and transactional integrity), JWT authentication (`@nestjs/jwt` + `passport-jwt`), `bcryptjs` / `argon2` for password hashing, `class-validator` / `class-transformer` for DTO validation.
+  - Architecture: Clean, modular, maintainable, scalable, and optimized—clear separation of `AuthModule`, `EventsModule`, `BookingsModule`, `PrismaModule`, domain/business-rule validation, DTOs, guards, and role-based access (`USER` / `ADMIN`), plus atomic database transactions (`prisma.$transaction`) for seat booking, seat additions, and cancellations so concurrent requests cannot oversell seats.
+- **Frontend:** React (TypeScript), HTML5, CSS3, Tailwind CSS (Single-Page Application).
+  - Architecture: Simple, clean, modular, responsive, and effective—clean API client layer, auth context/state, reusable UI components, and clear pages/views for Events Dashboard (with search & filters, ticket quantity selector, disabled Book button when sold out or event already started), Auth (Register / Login), My Bookings (with Cancel button on eligible bookings), and Admin controls (Add/Update/Delete events, Add seats).
+- **Scope:** Focus on backend, frontend, PostgreSQL persistence, tests, docs, `prompts/`, and Git commit history. **Do not** set up cloud hosting/deployment unless explicitly asked later.
+
+---
+
+## 2. Multi-Agent Orchestrator Architecture
+Act as the **Orchestrator** and coordinate **five specialized sub-roles** in sequence. State which role is active at each phase, enforce handoffs, and verify deliverables before moving to the next phase:
+
+1. **Orchestrator Agent (You):** Plans phases, assigns tasks, enforces TDD Red-Green-Refactor order, manages Git commits and commit messages/trailers, tracks progress, and ensures all assessment deliverables are complete.
+2. **Backend Architect & TDD Agent:** Designs the PostgreSQL schema, REST endpoints, RBAC, and transactional business rules; writes failing tests first (**Red**), implements NestJS modules/services/controllers to pass (**Green**), and refactors cleanly (**Refactor**).
+3. **Database & Domain Rules Agent:** Verifies all domain invariants and edge cases:
+   - Unique `eventCode` across events (reject duplicate codes on create and update with a clear error).
+   - Ticket count must be a whole number `>= 1` and `<= seatsAvailable` (invalid requests rejected with a clear error, `seatsAvailable` unchanged).
+   - Past events (`eventDateTime <= now`) cannot be booked.
+   - Booking record stores user, event, tickets count, `totalPrice` (`ticketPriceAtBooking * tickets`), `bookedAt` timestamp, and `status` (`CONFIRMED` | `CANCELLED`).
+   - Cancellation: only the booking owner can cancel, only before the event starts; marks booking `CANCELLED`, restores tickets to `seatsAvailable`, and cannot be cancelled twice.
+   - Required endpoints:
+     - `POST /api/auth/register`
+     - `POST /api/auth/login`
+     - `POST /api/events` (Admin only)
+     - `GET /api/events`
+     - `GET /api/events/search` (by `name`, `venue`, `category`, date range, or price range)
+     - `PUT /api/events/:id` (Admin only)
+     - `DELETE /api/events/:id` (Admin only)
+     - `POST /api/events/:id/book` (Protected, body `{ "tickets": 2 }`)
+     - `POST /api/events/:id/add-seats` (Admin only, body `{ "seats": 50 }`)
+     - `GET /api/bookings/me` (Protected)
+     - `POST /api/bookings/:id/cancel` (Protected, owner only)
+     - Event fields: unique ID, event code, name, venue, category (e.g., `concert`, `conference`, `sports`, `theatre`), date and time, ticket price, and seats available.
+4. **Frontend SPA Agent:** Builds a responsive, clean, intuitive React + Tailwind SPA connected to the NestJS API, with frontend unit/component tests where appropriate and clear user feedback/error handling.
+5. **QA, Docs & Git Release Agent:** Runs the full test suite, generates/updates the test report, writes `README.md` (leaving a clearly marked `## Screenshots` placeholder section for me to add screenshots at the end), maintains the `prompts/` folder, and audits Git history and commit messages.
+
+---
+
+## 3. Git, Commits, AI Co-Authorship & `prompts/` Rules
+1. **Fresh Repo & Step-by-Step History:** Initialize or work inside a fresh Git repository for this kata with frequent, logical, step-by-step commits that clearly show **Red -> Green -> Refactor** and feature progression (never squash everything into one commit).
+2. **AI Co-Authorship Trailer:** Whenever AI generates or modifies code, tests, configs, or docs for a commit, include two blank lines at the end of the commit message followed by a co-author trailer, e.g.:
+   ```text
+   Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>
+   ```
+   (Use standard `git commit -m "..." -m "Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>"` syntax so newlines are clean.)
+3. **`prompts/` Folder:** Create a `prompts/` directory at the repository root.
+   - Whenever I give you new prompts during this session, append/save the exact prompt text into a file inside `prompts/` (e.g., `prompts/session-01-prompts.md`) without editing or summarizing my words.
+   - Also add a `prompts/README.md` note reminding me to export and place the raw, unedited Antigravity conversation history file(s) (`.md`, `.json`, `.jsonl`, or `.txt`) into `prompts/` before final submission, and to redact any secrets/credentials/local paths if needed.
+
+---
+
+## 4. Required `README.md` Sections
+Create a comprehensive `README.md` at the root containing:
+1. **Project Overview** (architecture, tech stack, key features, business rules).
+2. **Local Setup & Running Instructions** (PostgreSQL setup, `.env` configuration, database migrations/seed if any, running backend and frontend locally, running tests).
+3. **Screenshots** (a structured placeholder section with exact filenames/captions where I will drop my screenshots at the end).
+4. **My AI Usage** (detailed breakdown of AI tools used, how each agent/workflow step used AI, and reflection on productivity, verification, and responsible AI use).
+5. **Test Report** (summary of test suites, test cases covered, and latest test execution results).
+
+---
+
+## 5. Execution Plan (Do This Step by Step)
+1. **Phase 1 — Repo, Prompts & Planning:** Set up project structure, `.gitignore`, `.env.example`, `prompts/` folder (saving this prompt verbatim in `prompts/01-initial-prompt.txt`), and initial commit.
+2. **Phase 2 — Backend TDD (Auth & Events):** Write failing tests (**Red**), implement Auth + Events + search + unique `eventCode` + Admin RBAC (**Green**), refactor (**Refactor**), committing at each step.
+3. **Phase 3 — Backend TDD (Bookings & Concurrency/Business Rules):** Write failing tests (**Red**) for booking, ticket validation, past-event check, `totalPrice` snapshot, `GET /api/bookings/me`, and cancellation rules (owner-only, before start, restore seats, no double-cancel); implement with `prisma.$transaction` (**Green**); refactor (**Refactor**), committing at each step.
+4. **Phase 4 — Frontend SPA:** Build the React + Tailwind SPA (Login/Register, Events Dashboard with search & filters, ticket booking with sold-out/started disable logic, My Bookings with cancel, Admin event/seat management) and commit cleanly.
+5. **Phase 5 — Test Report, `README.md` & Final Verification:** Run all backend & frontend tests, write the test report and `README.md` (with `My AI Usage` and `Screenshots` placeholders), verify `git status` and `git log`, and give me a concise summary of what was built, how to run it locally, and what I need to do next (add screenshots, export raw chat to `prompts/`, push to public GitHub).
+
+Start with **Phase 1** now and proceed systematically through the phases.
