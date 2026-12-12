@@ -76,7 +76,7 @@ describe('AuthService', () => {
           role: Role.USER,
         },
       });
-      expect((result.user as Record<string, unknown>).passwordHash).toBeUndefined();
+      expect('passwordHash' in result.user).toBe(false);
     });
 
     it('throws ConflictException when email already exists', async () => {
