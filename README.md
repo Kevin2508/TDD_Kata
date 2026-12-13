@@ -111,19 +111,17 @@ cd frontend && npm test -- --run
 
 ## 3. Screenshots
 
-> Replace the placeholder links below after capturing screenshots of the running application and placing the image files inside `docs/screenshots/`.
-
 - **Events Dashboard (Search, Filters, Sold-Out & Past Event Disabled States):**  
-  `![Events Dashboard](docs/screenshots/01-events-dashboard.png)` *(Placeholder — add screenshot)*
+  ![Events Dashboard](docs/screenshots/01-events-dashboard.png) *(Placeholder — add screenshot)*
 
 - **Authentication (Sign In / Register):**  
-  `![Auth Page](docs/screenshots/02-auth-page.png)` *(Placeholder — add screenshot)*
+  ![Auth Page](docs/screenshots/02-auth-page.png) *(Placeholder — add screenshot)*
 
 - **My Bookings & Cancellation Flow:**  
-  `![My Bookings](docs/screenshots/03-my-bookings.png)` *(Placeholder — add screenshot)*
+  ![My Bookings](docs/screenshots/03-my-bookings.png) *(Placeholder — add screenshot)*
 
 - **Admin Event & Seat Management:**  
-  `![Admin Dashboard](docs/screenshots/04-admin-dashboard.png)` *(Placeholder — add screenshot)*
+  ![Admin Dashboard](docs/screenshots/04-admin-dashboard.png) *(Placeholder — add screenshot)*
 
 ---
 
